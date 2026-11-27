@@ -1,0 +1,273 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00010000         xr
+RAM              0x20000000         0x00005000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD main.o
+LOAD startup.o
+LOAD kernel/cpu_context.o
+LOAD kernel/syscalls.o
+LOAD sched/scheduler.o
+LOAD mem/heap.o
+LOAD sync/semaphore.o
+LOAD drivers/gpio.o
+LOAD drivers/uart.o
+LOAD shell/shell.o
+                0x20005000                        _estack = (ORIGIN (RAM) + LENGTH (RAM))
+
+.isr_vector     0x08000000       0x40
+                0x08000000                        . = ALIGN (0x4)
+ *(.isr_vector)
+ .isr_vector    0x08000000       0x40 startup.o
+                0x08000000                g_pfnVectors
+                0x08000040                        . = ALIGN (0x4)
+
+.text           0x08000040     0x1894
+                0x08000040                        . = ALIGN (0x4)
+ *(.text*)
+ .text          0x08000040      0x158 main.o
+                0x08000040                task_led_rojo
+                0x08000056                task_productor
+                0x080000b0                task_consumidor
+                0x08000100                main
+ .text          0x08000198       0x64 startup.o
+                0x08000198                Default_Handler
+                0x080001a0                Reset_Handler
+ .text          0x080001fc       0x60 kernel/cpu_context.o
+                0x080001fc                PendSV_Handler
+                0x08000222                os_launch_first_task
+ .text          0x0800025c      0x404 kernel/syscalls.o
+                0x080002d4                os_init
+                0x08000354                os_create_task
+                0x0800048c                os_start
+                0x08000518                os_yield
+                0x08000534                os_sleep
+                0x0800056c                os_kill
+                0x0800064c                os_get_uptime
+ .text          0x08000660      0x348 sched/scheduler.o
+                0x08000660                os_systick_init
+                0x0800068c                os_set_scheduler
+                0x080006c8                os_get_scheduler
+                0x080007fc                SysTick_Handler
+ .text          0x080009a8      0x1d4 mem/heap.o
+                0x080009a8                heap_init
+                0x080009dc                os_malloc
+                0x08000a80                os_free
+                0x08000afc                heap_get_stats
+ .text          0x08000b7c       0xec sync/semaphore.o
+                0x08000b7c                sem_init
+                0x08000b9e                sem_wait
+                0x08000bec                sem_signal
+ .text          0x08000c68      0x108 drivers/gpio.o
+                0x08000c68                gpio_init
+                0x08000cd4                led_toggle
+                0x08000d00                led_set
+                0x08000d4c                button_pressed
+ .text          0x08000d70      0x164 drivers/uart.o
+                0x08000d70                uart_init
+                0x08000dc4                uart_putc
+                0x08000df4                uart_print
+                0x08000e1e                uart_print_uint
+                0x08000e9c                uart_read_nonblock
+ .text          0x08000ed4      0x5dc shell/shell.o
+                0x080013fc                shell_task
+ *(.rodata*)
+ .rodata        0x080014b0       0x94 main.o
+ .rodata        0x08001544        0xc kernel/syscalls.o
+ .rodata        0x08001550      0x384 shell/shell.o
+                0x080018d4                        . = ALIGN (0x4)
+                0x080018d4                        _etext = .
+                0x080018d4                        _sidata = LOADADDR (.data)
+
+.glue_7         0x080018d4        0x0
+ .glue_7        0x080018d4        0x0 linker stubs
+
+.glue_7t        0x080018d4        0x0
+ .glue_7t       0x080018d4        0x0 linker stubs
+
+.vfp11_veneer   0x080018d4        0x0
+ .vfp11_veneer  0x080018d4        0x0 linker stubs
+
+.v4_bx          0x080018d4        0x0
+ .v4_bx         0x080018d4        0x0 linker stubs
+
+.iplt           0x080018d4        0x0
+ .iplt          0x080018d4        0x0 main.o
+
+.rel.dyn        0x080018d4        0x0
+ .rel.iplt      0x080018d4        0x0 main.o
+
+.data           0x20000000        0x8 load address 0x080018d4
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 main.o
+ .data          0x20000000        0x0 startup.o
+ .data          0x20000000        0x0 kernel/cpu_context.o
+ .data          0x20000000        0x0 kernel/syscalls.o
+ .data          0x20000000        0x8 sched/scheduler.o
+ .data          0x20000008        0x0 mem/heap.o
+ .data          0x20000008        0x0 sync/semaphore.o
+ .data          0x20000008        0x0 drivers/gpio.o
+ .data          0x20000008        0x0 drivers/uart.o
+ .data          0x20000008        0x0 shell/shell.o
+                0x20000008                        . = ALIGN (0x4)
+                0x20000008                        _edata = .
+
+.igot.plt       0x20000008        0x0 load address 0x080018dc
+ .igot.plt      0x20000008        0x0 main.o
+
+.bss            0x20000008     0x178c load address 0x080018dc
+                0x20000008                        . = ALIGN (0x4)
+                0x20000008                        _sbss = .
+ *(.bss*)
+ .bss           0x20000008      0x508 main.o
+                0x20000508                sem_evento
+ .bss           0x20000510        0x0 startup.o
+ .bss           0x20000510        0x0 kernel/cpu_context.o
+ .bss           0x20000510      0x270 kernel/syscalls.o
+                0x20000510                task_table
+                0x20000678                current_task
+                0x2000067c                next_task
+ .bss           0x20000780        0xc sched/scheduler.o
+                0x20000780                system_ticks
+ *fill*         0x2000078c        0x4 
+ .bss           0x20000790     0x1004 mem/heap.o
+ .bss           0x20001794        0x0 sync/semaphore.o
+ .bss           0x20001794        0x0 drivers/gpio.o
+ .bss           0x20001794        0x0 drivers/uart.o
+ .bss           0x20001794        0x0 shell/shell.o
+ *(COMMON)
+                0x20001794                        . = ALIGN (0x4)
+                0x20001794                        _ebss = .
+OUTPUT(kernel.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000     0x1883
+ .debug_info    0x00000000      0x2c7 main.o
+ .debug_info    0x000002c7      0x13b startup.o
+ .debug_info    0x00000402       0x24 kernel/cpu_context.o
+ .debug_info    0x00000426      0x44d kernel/syscalls.o
+ .debug_info    0x00000873      0x36e sched/scheduler.o
+ .debug_info    0x00000be1      0x218 mem/heap.o
+ .debug_info    0x00000df9      0x2aa sync/semaphore.o
+ .debug_info    0x000010a3       0xfe drivers/gpio.o
+ .debug_info    0x000011a1      0x167 drivers/uart.o
+ .debug_info    0x00001308      0x57b shell/shell.o
+
+.debug_abbrev   0x00000000      0xc3f
+ .debug_abbrev  0x00000000      0x170 main.o
+ .debug_abbrev  0x00000170       0xe7 startup.o
+ .debug_abbrev  0x00000257       0x14 kernel/cpu_context.o
+ .debug_abbrev  0x0000026b      0x226 kernel/syscalls.o
+ .debug_abbrev  0x00000491      0x1a6 sched/scheduler.o
+ .debug_abbrev  0x00000637      0x135 mem/heap.o
+ .debug_abbrev  0x0000076c      0x154 sync/semaphore.o
+ .debug_abbrev  0x000008c0       0x9d drivers/gpio.o
+ .debug_abbrev  0x0000095d       0xef drivers/uart.o
+ .debug_abbrev  0x00000a4c      0x1f3 shell/shell.o
+
+.debug_aranges  0x00000000      0x140
+ .debug_aranges
+                0x00000000       0x20 main.o
+ .debug_aranges
+                0x00000020       0x20 startup.o
+ .debug_aranges
+                0x00000040       0x20 kernel/cpu_context.o
+ .debug_aranges
+                0x00000060       0x20 kernel/syscalls.o
+ .debug_aranges
+                0x00000080       0x20 sched/scheduler.o
+ .debug_aranges
+                0x000000a0       0x20 mem/heap.o
+ .debug_aranges
+                0x000000c0       0x20 sync/semaphore.o
+ .debug_aranges
+                0x000000e0       0x20 drivers/gpio.o
+ .debug_aranges
+                0x00000100       0x20 drivers/uart.o
+ .debug_aranges
+                0x00000120       0x20 shell/shell.o
+
+.debug_line     0x00000000     0x109c
+ .debug_line    0x00000000       0xee main.o
+ .debug_line    0x000000ee       0xc4 startup.o
+ .debug_line    0x000001b2       0x6c kernel/cpu_context.o
+ .debug_line    0x0000021e      0x2f7 kernel/syscalls.o
+ .debug_line    0x00000515      0x23e sched/scheduler.o
+ .debug_line    0x00000753      0x1bb mem/heap.o
+ .debug_line    0x0000090e      0x128 sync/semaphore.o
+ .debug_line    0x00000a36       0xf3 drivers/gpio.o
+ .debug_line    0x00000b29      0x163 drivers/uart.o
+ .debug_line    0x00000c8c      0x410 shell/shell.o
+
+.debug_str      0x00000000      0x649
+ .debug_str     0x00000000      0x649 main.o
+                                0x247 (size before relaxing)
+ .debug_str     0x00000649      0x159 startup.o
+ .debug_str     0x00000649       0x32 kernel/cpu_context.o
+ .debug_str     0x00000649      0x2df kernel/syscalls.o
+ .debug_str     0x00000649      0x2fa sched/scheduler.o
+ .debug_str     0x00000649      0x1b0 mem/heap.o
+ .debug_str     0x00000649      0x26b sync/semaphore.o
+ .debug_str     0x00000649      0x138 drivers/gpio.o
+ .debug_str     0x00000649      0x153 drivers/uart.o
+ .debug_str     0x00000649      0x388 shell/shell.o
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 main.o
+                                 0x27 (size before relaxing)
+ .comment       0x00000026       0x27 startup.o
+ .comment       0x00000026       0x27 kernel/syscalls.o
+ .comment       0x00000026       0x27 sched/scheduler.o
+ .comment       0x00000026       0x27 mem/heap.o
+ .comment       0x00000026       0x27 sync/semaphore.o
+ .comment       0x00000026       0x27 drivers/gpio.o
+ .comment       0x00000026       0x27 drivers/uart.o
+ .comment       0x00000026       0x27 shell/shell.o
+
+.ARM.attributes
+                0x00000000       0x2b
+ .ARM.attributes
+                0x00000000       0x2d main.o
+ .ARM.attributes
+                0x0000002d       0x2d startup.o
+ .ARM.attributes
+                0x0000005a       0x21 kernel/cpu_context.o
+ .ARM.attributes
+                0x0000007b       0x2d kernel/syscalls.o
+ .ARM.attributes
+                0x000000a8       0x2d sched/scheduler.o
+ .ARM.attributes
+                0x000000d5       0x2d mem/heap.o
+ .ARM.attributes
+                0x00000102       0x2d sync/semaphore.o
+ .ARM.attributes
+                0x0000012f       0x2d drivers/gpio.o
+ .ARM.attributes
+                0x0000015c       0x2d drivers/uart.o
+ .ARM.attributes
+                0x00000189       0x2d shell/shell.o
+
+.debug_frame    0x00000000      0x69c
+ .debug_frame   0x00000000       0x88 main.o
+ .debug_frame   0x00000088       0x48 startup.o
+ .debug_frame   0x000000d0      0x160 kernel/syscalls.o
+ .debug_frame   0x00000230       0xc4 sched/scheduler.o
+ .debug_frame   0x000002f4       0xa8 mem/heap.o
+ .debug_frame   0x0000039c       0x84 sync/semaphore.o
+ .debug_frame   0x00000420       0xa0 drivers/gpio.o
+ .debug_frame   0x000004c0       0xc8 drivers/uart.o
+ .debug_frame   0x00000588      0x114 shell/shell.o
+
+.debug_line_str
+                0x00000000       0x26
+ .debug_line_str
+                0x00000000       0x26 kernel/cpu_context.o
